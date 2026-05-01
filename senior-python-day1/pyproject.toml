@@ -1,0 +1,54 @@
+[project]
+name = "senior-python-day1"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.28.1",
+    "pydantic[email]>=2.13.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.20.2",
+    "pre-commit>=4.6.0",
+    "pytest>=9.0.3",
+    "ruff>=0.15.12",
+]
+
+# --- mypy: the only configuration that matters is --strict + a few escape hatches ---
+[tool.mypy]
+python_version = "3.14"
+strict = true                         # turns on ~12 individually-named flags
+warn_unreachable = true
+warn_redundant_casts = true
+disallow_any_unimported = true
+# Common escape hatch: third-party libs without stubs
+[[tool.mypy.overrides]]
+module = ["some_untyped_lib.*"]
+ignore_missing_imports = true
+
+# --- ruff: lint + format in one tool ---
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+# A senior-grade rule set — pyflakes, pycodestyle, isort, pyupgrade, bugbear, simplify, comprehensions, naming
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "N", "RUF", "ANN"]
+ignore = ["ANN101", "ANN102"]         # don't require type on `self`/`cls`
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN"]                   # tests don't need full annotations
+
+[tool.ruff.format]
+quote-style = "double"
+
+# --- pytest ---
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
